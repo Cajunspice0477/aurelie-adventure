@@ -88,13 +88,13 @@ function renderChat(el){
   el.innerHTML = `<div class="card">
     <div class="chat-box" id="chatBox"></div>
     <div class="input-row">
-      <input id="chatInput" placeholder="Type or ask something..." onkeydown="if(event.key==='Enter')sendChat()">
+      <input id="chatInput" placeholder="Type your message here and press Send..." onkeydown="if(event.key==='Enter')sendChat()">
       <button class="send" onclick="sendChat()">Send</button>
     </div>
-    <details style="margin-top:10px;font-size:13px;color:#666;">
-      <summary>Advanced: Connect to real Grok (optional)</summary>
-      <input id="proxyUrl" placeholder="https://your-proxy.example.com" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #ccc;">
-      <p>Leave blank for offline mode. Requires the proxy server to be running.</p>
+    <details style="margin-top:10px;font-size:13px;color:#666;" open>
+      <summary>Connect to real Grok (paste URL below)</summary>
+      <input id="proxyUrl" placeholder="https://equator-gear-shorts.ngrok-free.dev" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #ccc;">
+      <p style="font-size:12px;">Paste the ngrok URL above, then type in the box and press Send.</p>
     </details>
   </div>`;
   addMsg('bot', responses.greeting[0]);
