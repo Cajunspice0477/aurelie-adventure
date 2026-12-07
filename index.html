@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Aurelie's Adventure</title>
+<style>
+:root { --primary:#6C63FF; --secondary:#FF6B9D; --accent:#4ECDC4; --bg:#F7F9FC; --card:#fff; --text:#2D3436; --success:#00B894; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:linear-gradient(135deg,#667eea,#764ba2); color:var(--text); min-height:100vh; padding:12px; }
+.container { max-width:800px; margin:0 auto; background:var(--bg); border-radius:24px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.3); min-height:92vh; display:flex; flex-direction:column; }
+header { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:white; padding:20px; text-align:center; }
+header h1 { font-size:26px; }
+nav { display:flex; background:white; border-bottom:1px solid #eee; flex-wrap:wrap; }
+nav button { flex:1; min-width:80px; padding:14px 8px; border:none; background:none; font-weight:600; cursor:pointer; }
+nav button.active { color:var(--primary); border-bottom:3px solid var(--primary); }
+.content { padding:16px; flex:1; overflow-y:auto; }
+.card { background:white; border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 15px rgba(0,0,0,.08); }
+.chat-box { height:55vh; overflow-y:auto; border:1px solid #eee; border-radius:12px; padding:12px; background:#fafafa; margin-bottom:12px; }
+.msg { margin:8px 0; padding:10px 14px; border-radius:14px; max-width:85%; }
+.msg.user { background:var(--primary); color:white; margin-left:auto; }
+.msg.bot { background:white; border:1px solid #e0e0e0; }
+.input-row { display:flex; gap:8px; }
+.input-row input { flex:1; padding:14px; font-size:16px; border:2px solid #ddd; border-radius:12px; }
+.action-btn, button.send { padding:14px 18px; border:none; border-radius:12px; background:var(--primary); color:white; font-weight:600; cursor:pointer; }
+.topic-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.topic-btn { background:#f8f9ff; border:2px solid #e0e0ff; border-radius:14px; padding:16px 10px; text-align:center; cursor:pointer; }
+.stars { font-size:20px; margin-top:6px; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🌟 Aurelie's Adventure</h1>
+    <p>Maths • Science • Mysteries</p>
+    <div class="stars" id="starDisplay">⭐ 0</div>
+  </header>
+  <nav>
+    <button class="active" onclick="show('home')">Home</button>
+    <button onclick="show('chat')">Chat</button>
+    <button onclick="show('maths')">Maths</button>
+    <button onclick="show('science')">Science</button>
+    <button onclick="show('mystery')">Mystery</button>
+    <button onclick="show('progress')">Progress</button>
+  </nav>
+  <div class="content" id="main"></div>
+</div>
+<script>
+let state = JSON.parse(localStorage.getItem('aurelieState') || '{"stars":0,"mastery":{},"history":[]}');
+function save(){ localStorage.setItem('aurelieState', JSON.stringify(state)); updateStars(); }
+function updateStars(){ document.getElementById('starDisplay').textContent = '⭐ ' + (state.stars||0); }
+updateStars();
+
+const responses = {
+  greeting: ["Hi Aurelie! Ready for an adventure? What shall we explore — maths, science, or a mystery?", "Hello detective! Want to solve some clues or try a quick maths challenge?"],
+  math: ["That's interesting thinking. Can you show me another way?", "Nice! What do you notice about the pattern?", "Let's slow down — which part of the question is most important?"],
+  science: ["What do you predict would happen if...?", "How does that connect to something you already know?", "Can you draw or act that out?"],
+  mystery: ["Good clue spotting! What does that tell us?", "Hmm, let's look at the evidence again.", "You're thinking like a real detective."],
+  default: ["Tell me more about your thinking.", "What made you choose that?", "Can you explain it like you're teaching me?"]
+};
+
+function botReply(text){
+  const t = text.toLowerCase();
+  if (t.includes('mystery') || t.includes('clue') || t.includes('detective')) return responses.mystery[Math.floor(Math.random()*responses.mystery.length)];
+  if (t.match(/\d|times|fraction|multiply|add|divide/)) return responses.math[Math.floor(Math.random()*responses.math.length)];
+  if (t.match(/animal|magnet|force|matter|plant|body/)) return responses.science[Math.floor(Math.random()*responses.science.length)];
+  return responses.default[Math.floor(Math.random()*responses.default.length)];
+}
+
+function show(section){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  event?.target?.classList.add('active');
+  const el = document.getElementById('main');
+  if (section==='home') renderHome(el);
+  else if (section==='chat') renderChat(el);
+  else if (section==='maths') renderTopics(el,'maths');
+  else if (section==='science') renderTopics(el,'science');
+  else if (section==='mystery') startMystery();
+  else if (section==='progress') renderProgress(el);
+}
+
+function renderHome(el){
+  el.innerHTML = `<div class="card"><h2>Welcome, Aurelie! 🚀</h2><p style="margin:10px 0;">Play with maths, science, and mysteries. Use Chat for free talking, or jump into a topic.</p><button class="action-btn" onclick="show('chat')">Open Chat</button> <button class="action-btn" onclick="show('mystery')">Start Mystery</button></div>`;
+}
+
+function renderChat(el){
+  el.innerHTML = `<div class="card">
+    <div class="chat-box" id="chatBox"></div>
+    <div class="input-row">
+      <input id="chatInput" placeholder="Type or ask something..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="send" onclick="sendChat()">Send</button>
+    </div>
+    <details style="margin-top:10px;font-size:13px;color:#666;">
+      <summary>Advanced: Connect to real Grok (optional)</summary>
+      <input id="proxyUrl" placeholder="https://your-proxy.example.com" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #ccc;">
+      <p>Leave blank for offline mode. Requires the proxy server to be running.</p>
+    </details>
+  </div>`;
+  addMsg('bot', responses.greeting[0]);
+}
+
+async function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  addMsg('user', text);
+  inp.value = '';
+  const proxy = document.getElementById('proxyUrl')?.value.trim();
+  if (proxy) {
+    try {
+      const res = await fetch(proxy.replace(/\/$/,'') + '/chat', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ messages: [{role:'user', content:text}], child:true })
+      });
+      const data = await res.json();
+      addMsg('bot', data.reply || 'Sorry, something went wrong.');
+    } catch(e) {
+      addMsg('bot', 'Could not reach the proxy. Using offline mode.');
+      addMsg('bot', botReply(text));
+    }
+  } else {
+    setTimeout(()=> addMsg('bot', botReply(text)), 500);
+  }
+  state.stars = (state.stars||0) + 1;
+  save();
+}
+
+function addMsg(who, text){
+  const box = document.getElementById('chatBox');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+const topics = { maths:[{id:'mult',name:'Multiplication',emoji:'✖️'}], science:[{id:'forces',name:'Forces',emoji:'🧲'}] };
+function renderTopics(el, sub){ el.innerHTML = `<div class="card"><h2>${sub}</h2><p>Topics coming — use Chat or Mystery for now!</p></div>`; }
+
+const mystery = {
+  clues:[
+    {q:"Detective! 3 chests × 8 coins. How many total?", options:["24","16","11"], correct:0, feedback:"24 coins! Great counting."},
+    {q:"Which sticks to a magnet: nail, wood, plastic?", options:["Nail","Wood","Plastic"], correct:0, feedback:"The iron nail! Magnetic material."}
+  ]
+};
+let mIdx=0;
+function startMystery(){
+  mIdx=0;
+  renderMystery();
+}
+function renderMystery(){
+  const el=document.getElementById('main');
+  if(mIdx>=mystery.clues.length){ el.innerHTML=`<div class="card"><h2>Case Solved! 🎉</h2><p>+15 stars</p><button class="action-btn" onclick="show('home')">Home</button></div>`; state.stars=(state.stars||0)+15; save(); return; }
+  const c=mystery.clues[mIdx];
+  el.innerHTML=`<div class="card"><h2>🕵️ Mystery</h2><div class="question">${c.q}</div>${c.options.map((o,i)=>`<button class="action-btn" style="display:block;width:100%;margin:8px 0;" onclick="checkM(${i})">${o}</button>`).join('')}<div id="fb"></div></div>`;
+}
+function checkM(i){
+  const c=mystery.clues[mIdx];
+  document.getElementById('fb').innerHTML = i===c.correct ? `<p style="color:green;">${c.feedback}</p><button class="action-btn" onclick="mIdx++;renderMystery()">Next</button>` : `<p>Try again — think about the evidence.</p>`;
+  if(i===c.correct) state.stars=(state.stars||0)+5;
+  save();
+}
+function renderProgress(el){ el.innerHTML=`<div class="card"><h2>Progress</h2><p>Stars: ${state.stars||0}</p></div>`; }
+show('home');
+</script>
+</body>
+</html>
