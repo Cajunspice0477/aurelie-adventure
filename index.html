@@ -53,13 +53,7 @@ function save(){ localStorage.setItem('aurelieState', JSON.stringify(state)); up
 function updateStars(){ document.getElementById('starDisplay').textContent = '⭐ ' + (state.stars||0); }
 updateStars();
 
-const recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = recognition ? new recognition() : null;
-if (rec) {
-  rec.lang = 'en-US';
-  rec.continuous = false;
-  rec.interimResults = false;
-}
+let rec = null;
 
 function speak(text) {
   if (!window.speechSynthesis) return;
@@ -108,10 +102,17 @@ function renderChat(el){
 }
 
 function setupRecognition(){
-  if (!rec) {
-    document.getElementById('micStatus').textContent = 'Voice not supported. Use Safari and allow microphone.';
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    document.getElementById('micStatus').textContent = 'Voice not supported in this browser.';
     return;
   }
+  rec = new SpeechRecognition();
+  rec.lang = 'en-US';
+  rec.continuous = false;
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
   rec.onresult = (e) => {
     const text = e.results[0][0].transcript;
     document.getElementById('chatInput').value = text;
@@ -119,7 +120,12 @@ function setupRecognition(){
     sendChat();
   };
   rec.onerror = (e) => {
-    document.getElementById('micStatus').textContent = 'Mic error: ' + e.error + ' (check Settings → Safari → Microphone)';
+    const status = document.getElementById('micStatus');
+    if (e.error === 'aborted' || e.error === 'no-speech') {
+      status.textContent = 'Mic stopped. Tap the mic again to speak.';
+    } else {
+      status.textContent = 'Mic error: ' + e.error;
+    }
     document.getElementById('micBtn')?.classList.remove('listening');
   };
   rec.onend = () => {
@@ -128,16 +134,26 @@ function setupRecognition(){
 }
 
 function toggleMic(){
-  if (!rec) { alert('Voice not supported. Please use Safari.'); return; }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) { alert('Voice not supported in this browser.'); return; }
+  if (!rec) setupRecognition();
   const btn = document.getElementById('micBtn');
   const status = document.getElementById('micStatus');
   if (btn.classList.contains('listening')) {
-    rec.stop();
+    try { rec.stop(); } catch(e) {}
     status.textContent = 'Stopped.';
   } else {
     status.textContent = 'Listening… speak now.';
     btn.classList.add('listening');
-    try { rec.start(); } catch(err) { status.textContent = 'Could not start mic: ' + err.message; btn.classList.remove('listening'); }
+    try {
+      rec.start();
+    } catch(err) {
+      setupRecognition();
+      try { rec.start(); } catch(e2) {
+        status.textContent = 'Could not start mic. Tap again.';
+        btn.classList.remove('listening');
+      }
+    }
   }
 }
 
