@@ -108,6 +108,7 @@ function renderChat(el){
       <input id="chatInput" placeholder="Type or tap mic and speak..." onkeydown="if(event.key==='Enter')sendChat()">
       <button class="send" onclick="sendChat()">Send</button>
     </div>
+    <button class="send" style="width:100%;margin:8px 0;background:#4ECDC4;" onclick="testVoice()">🔊 Test Voice</button>
     <p id="micStatus" style="font-size:13px;color:#666;margin:6px 0;"></p>
     <details open>
       <summary>Proxy URL (for real Grok)</summary>
@@ -117,6 +118,10 @@ function renderChat(el){
   </div>`;
   addMsg('bot', "Hi Aurelie! What would you like to explore today — maths, science, or a mystery?");
   setupRecognition();
+}
+
+function testVoice(){
+  speak("Hello Aurelie. This is a test of the voice. Can you hear me?");
 }
 
 function setupRecognition(){
