@@ -3,69 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Aurelie's Adventure</title>
+<title>Aurelie's Adventure Teacher</title>
 <style>
-:root { --primary:#6C63FF; --secondary:#FF6B9D; --accent:#4ECDC4; --bg:#F7F9FC; --card:#fff; --text:#2D3436; --success:#00B894; }
+:root { --primary:#6C63FF; --secondary:#FF6B9D; --accent:#4ECDC4; --bg:#F7F9FC; --card:#fff; --text:#2D3436; }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:linear-gradient(135deg,#667eea,#764ba2); color:var(--text); min-height:100vh; padding:12px; }
 .container { max-width:800px; margin:0 auto; background:var(--bg); border-radius:24px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.3); min-height:92vh; display:flex; flex-direction:column; }
-header { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:white; padding:20px; text-align:center; }
-header h1 { font-size:26px; }
+header { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:white; padding:18px; text-align:center; }
+header h1 { font-size:24px; }
 nav { display:flex; background:white; border-bottom:1px solid #eee; flex-wrap:wrap; }
-nav button { flex:1; min-width:80px; padding:14px 8px; border:none; background:none; font-weight:600; cursor:pointer; }
+nav button { flex:1; min-width:70px; padding:12px 6px; border:none; background:none; font-weight:600; cursor:pointer; font-size:14px; }
 nav button.active { color:var(--primary); border-bottom:3px solid var(--primary); }
-.content { padding:16px; flex:1; overflow-y:auto; }
-.card { background:white; border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 15px rgba(0,0,0,.08); }
-.chat-box { height:55vh; overflow-y:auto; border:1px solid #eee; border-radius:12px; padding:12px; background:#fafafa; margin-bottom:12px; }
-.msg { margin:8px 0; padding:10px 14px; border-radius:14px; max-width:85%; }
+.content { padding:14px; flex:1; overflow-y:auto; }
+.card { background:white; border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 4px 15px rgba(0,0,0,.08); }
+.chat-box { height:50vh; overflow-y:auto; border:1px solid #eee; border-radius:12px; padding:10px; background:#fafafa; margin-bottom:10px; }
+.msg { margin:8px 0; padding:10px 12px; border-radius:14px; max-width:88%; line-height:1.4; }
 .msg.user { background:var(--primary); color:white; margin-left:auto; }
 .msg.bot { background:white; border:1px solid #e0e0e0; }
-.input-row { display:flex; gap:8px; }
+.input-row { display:flex; gap:8px; align-items:center; }
 .input-row input { flex:1; padding:14px; font-size:16px; border:2px solid #ddd; border-radius:12px; }
-.action-btn, button.send { padding:14px 18px; border:none; border-radius:12px; background:var(--primary); color:white; font-weight:600; cursor:pointer; }
-.topic-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.topic-btn { background:#f8f9ff; border:2px solid #e0e0ff; border-radius:14px; padding:16px 10px; text-align:center; cursor:pointer; }
-.stars { font-size:20px; margin-top:6px; }
-.hidden { display:none; }
+.mic-btn, .send { padding:14px 16px; border:none; border-radius:12px; background:var(--primary); color:white; font-weight:600; cursor:pointer; font-size:18px; }
+.mic-btn.listening { background:#ff4757; animation:pulse 1s infinite; }
+@keyframes pulse { 50% { transform:scale(1.05); } }
+.stars { font-size:18px; margin-top:4px; }
+details { margin-top:8px; font-size:13px; color:#555; }
+details input { width:100%; padding:8px; margin:6px 0; border-radius:8px; border:1px solid #ccc; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>🌟 Aurelie's Adventure</h1>
-    <p>Maths • Science • Mysteries</p>
+    <h1>🌟 Aurelie's Adventure Teacher</h1>
+    <p>Maths • Science • Voice • Personal</p>
     <div class="stars" id="starDisplay">⭐ 0</div>
   </header>
   <nav>
     <button class="active" onclick="show('home')">Home</button>
-    <button onclick="show('chat')">Chat</button>
+    <button onclick="show('chat')">Talk</button>
     <button onclick="show('maths')">Maths</button>
     <button onclick="show('science')">Science</button>
     <button onclick="show('mystery')">Mystery</button>
-    <button onclick="show('progress')">Progress</button>
+    <button onclick="show('progress')">Me</button>
   </nav>
   <div class="content" id="main"></div>
 </div>
 <script>
-let state = JSON.parse(localStorage.getItem('aurelieState') || '{"stars":0,"mastery":{},"history":[]}');
+let state = JSON.parse(localStorage.getItem('aurelieState') || '{"stars":0,"profile":{"strengths":[],"needs":[],"interests":["Minecraft","mystery games","music","animals","waterparks","gaming","art","drama","swimming"],"notes":""},"history":[]}');
 function save(){ localStorage.setItem('aurelieState', JSON.stringify(state)); updateStars(); }
 function updateStars(){ document.getElementById('starDisplay').textContent = '⭐ ' + (state.stars||0); }
 updateStars();
 
-const responses = {
-  greeting: ["Hi Aurelie! Ready for an adventure? What shall we explore — maths, science, or a mystery?", "Hello detective! Want to solve some clues or try a quick maths challenge?"],
-  math: ["That's interesting thinking. Can you show me another way?", "Nice! What do you notice about the pattern?", "Let's slow down — which part of the question is most important?"],
-  science: ["What do you predict would happen if...?", "How does that connect to something you already know?", "Can you draw or act that out?"],
-  mystery: ["Good clue spotting! What does that tell us?", "Hmm, let's look at the evidence again.", "You're thinking like a real detective."],
-  default: ["Tell me more about your thinking.", "What made you choose that?", "Can you explain it like you're teaching me?"]
-};
+const recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = recognition ? new recognition() : null;
+if (rec) {
+  rec.lang = 'en-US';
+  rec.continuous = false;
+  rec.interimResults = false;
+}
 
-function botReply(text){
-  const t = text.toLowerCase();
-  if (t.includes('mystery') || t.includes('clue') || t.includes('detective')) return responses.mystery[Math.floor(Math.random()*responses.mystery.length)];
-  if (t.match(/\d|times|fraction|multiply|add|divide/)) return responses.math[Math.floor(Math.random()*responses.math.length)];
-  if (t.match(/animal|magnet|force|matter|plant|body/)) return responses.science[Math.floor(Math.random()*responses.science.length)];
-  return responses.default[Math.floor(Math.random()*responses.default.length)];
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.95;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
 }
 
 function show(section){
@@ -81,50 +83,45 @@ function show(section){
 }
 
 function renderHome(el){
-  el.innerHTML = `<div class="card"><h2>Welcome, Aurelie! 🚀</h2><p style="margin:10px 0;">Play with maths, science, and mysteries. Use Chat for free talking, or jump into a topic.</p><button class="action-btn" onclick="show('chat')">Open Chat</button> <button class="action-btn" onclick="show('mystery')">Start Mystery</button></div>`;
+  el.innerHTML = `<div class="card"><h2>Hi Aurelie! 🚀</h2><p style="margin:10px 0;">Talk or type. I explain things in fun ways (Minecraft, mysteries, animals…) and help you understand better every day.</p>
+  <button class="send" style="width:100%;margin:6px 0;" onclick="show('chat')">Start Talking</button>
+  <button class="send" style="width:100%;margin:6px 0;background:#4ECDC4;" onclick="show('mystery')">Mystery Case</button></div>`;
 }
 
 function renderChat(el){
   el.innerHTML = `<div class="card">
     <div class="chat-box" id="chatBox"></div>
     <div class="input-row">
-      <input id="chatInput" placeholder="Type your message here and press Send..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
+      <input id="chatInput" placeholder="Type or tap mic and speak..." onkeydown="if(event.key==='Enter')sendChat()">
       <button class="send" onclick="sendChat()">Send</button>
     </div>
-    <details style="margin-top:10px;font-size:13px;color:#666;" open>
-      <summary>Connect to real Grok (paste URL below)</summary>
-      <input id="proxyUrl" placeholder="https://equator-gear-shorts.ngrok-free.dev" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #ccc;">
-      <p style="font-size:12px;">Paste the ngrok URL above, then type in the box and press Send.</p>
+    <details open>
+      <summary>Proxy URL (for real Grok)</summary>
+      <input id="proxyUrl" placeholder="https://your-ngrok.ngrok-free.dev" value="${localStorage.getItem('proxyUrl')||''}">
+      <p style="font-size:12px;">Paste ngrok URL, then talk or type in the box above and press Send or mic.</p>
     </details>
   </div>`;
-  addMsg('bot', responses.greeting[0]);
+  addMsg('bot', "Hi Aurelie! What would you like to explore today — maths, science, or a mystery?");
+  if (rec) {
+    rec.onresult = (e) => {
+      const text = e.results[0][0].transcript;
+      document.getElementById('chatInput').value = text;
+      sendChat();
+    };
+    rec.onend = () => document.getElementById('micBtn')?.classList.remove('listening');
+  }
 }
 
-async function sendChat(){
-  const inp = document.getElementById('chatInput');
-  const text = inp.value.trim();
-  if (!text) return;
-  addMsg('user', text);
-  inp.value = '';
-  const proxy = document.getElementById('proxyUrl')?.value.trim();
-  if (proxy) {
-    try {
-      const res = await fetch(proxy.replace(/\/$/,'') + '/chat', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ messages: [{role:'user', content:text}], child:true })
-      });
-      const data = await res.json();
-      addMsg('bot', data.reply || 'Sorry, something went wrong.');
-    } catch(e) {
-      addMsg('bot', 'Could not reach the proxy. Using offline mode.');
-      addMsg('bot', botReply(text));
-    }
+function toggleMic(){
+  if (!rec) { alert('Voice not supported on this browser. Try Safari.'); return; }
+  const btn = document.getElementById('micBtn');
+  if (btn.classList.contains('listening')) {
+    rec.stop();
   } else {
-    setTimeout(()=> addMsg('bot', botReply(text)), 500);
+    btn.classList.add('listening');
+    rec.start();
   }
-  state.stars = (state.stars||0) + 1;
-  save();
 }
 
 function addMsg(who, text){
@@ -135,35 +132,77 @@ function addMsg(who, text){
   div.textContent = text;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
+  if (who === 'bot') speak(text);
 }
 
-const topics = { maths:[{id:'mult',name:'Multiplication',emoji:'✖️'}], science:[{id:'forces',name:'Forces',emoji:'🧲'}] };
-function renderTopics(el, sub){ el.innerHTML = `<div class="card"><h2>${sub}</h2><p>Topics coming — use Chat or Mystery for now!</p></div>`; }
+async function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  addMsg('user', text);
+  inp.value = '';
+  state.history = state.history || [];
+  state.history.push({role:'user', content:text});
+  if (state.history.length > 20) state.history = state.history.slice(-20);
+  save();
 
-const mystery = {
-  clues:[
-    {q:"Detective! 3 chests × 8 coins. How many total?", options:["24","16","11"], correct:0, feedback:"24 coins! Great counting."},
-    {q:"Which sticks to a magnet: nail, wood, plastic?", options:["Nail","Wood","Plastic"], correct:0, feedback:"The iron nail! Magnetic material."}
-  ]
-};
+  const proxy = document.getElementById('proxyUrl')?.value.trim();
+  if (proxy) localStorage.setItem('proxyUrl', proxy);
+  if (proxy) {
+    try {
+      const profileSummary = `Learned so far — Interests: ${state.profile.interests.join(', ')}. Strengths: ${state.profile.strengths.join(', ') || 'still discovering'}. Needs more practice: ${state.profile.needs.join(', ') || 'none yet'}. Notes: ${state.profile.notes || ''}`;
+      const messages = [
+        {role:'system', content: `You are Aurelie's personal teacher. She is 9 (born 9 Nov 2017), Grade 3 at International School of London Qatar (IB PYP). Align with Grade 3 / PYP 4 expectations (place value, multiplication/division, fractions, measurement, basic geometry; forces, materials, habitats, scientific enquiry) but accelerate or go deeper when she is ready, and slow down when she needs it. Always explain clearly and engagingly first when she asks for explanation, using her interests (Minecraft, mystery/crime games, music, animals, waterparks, gaming, art, drama, swimming). Then ask one short question to check understanding or stretch thinking. Focus on building real understanding and confidence, never frustration. Track and adapt to how she reasons. ${profileSummary}`},
+        ...state.history.slice(-12)
+      ];
+      const res = await fetch(proxy.replace(/\/$/,'') + '/chat', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ messages, child:true })
+      });
+      const data = await res.json();
+      const reply = data.reply || 'Sorry, something went wrong.';
+      addMsg('bot', reply);
+      state.history.push({role:'assistant', content:reply});
+      if (/struggle|hard|don't get|confused/i.test(text)) state.profile.needs.push(text.slice(0,40));
+      if (/easy|got it|understand/i.test(text)) state.profile.strengths.push(text.slice(0,40));
+      state.profile.needs = [...new Set(state.profile.needs)].slice(-8);
+      state.profile.strengths = [...new Set(state.profile.strengths)].slice(-8);
+      save();
+    } catch(e) {
+      addMsg('bot', 'Could not reach the proxy. Check the URL and that ngrok + server are running.');
+    }
+  } else {
+    setTimeout(()=> addMsg('bot', "Paste the proxy URL first so I can really teach you!"), 400);
+  }
+  state.stars = (state.stars||0) + 1;
+  save();
+}
+
+function renderTopics(el, sub){ el.innerHTML = `<div class="card"><h2>${sub.charAt(0).toUpperCase()+sub.slice(1)}</h2><p>Use the Talk tab — ask me anything about ${sub} and I will explain it in a fun way!</p><button class="send" onclick="show('chat')">Go to Talk</button></div>`; }
+
+const mystery = { clues:[{q:"Detective! 3 chests × 8 coins. How many total?", options:["24","16","11"], correct:0, feedback:"24 coins! Great counting."}] };
 let mIdx=0;
-function startMystery(){
-  mIdx=0;
-  renderMystery();
-}
+function startMystery(){ mIdx=0; renderMystery(); }
 function renderMystery(){
   const el=document.getElementById('main');
-  if(mIdx>=mystery.clues.length){ el.innerHTML=`<div class="card"><h2>Case Solved! 🎉</h2><p>+15 stars</p><button class="action-btn" onclick="show('home')">Home</button></div>`; state.stars=(state.stars||0)+15; save(); return; }
+  if(mIdx>=mystery.clues.length){ el.innerHTML=`<div class="card"><h2>Case Solved! 🎉</h2><button class="send" onclick="show('home')">Home</button></div>`; return; }
   const c=mystery.clues[mIdx];
-  el.innerHTML=`<div class="card"><h2>🕵️ Mystery</h2><div class="question">${c.q}</div>${c.options.map((o,i)=>`<button class="action-btn" style="display:block;width:100%;margin:8px 0;" onclick="checkM(${i})">${o}</button>`).join('')}<div id="fb"></div></div>`;
+  el.innerHTML=`<div class="card"><h2>🕵️ Mystery</h2><p>${c.q}</p>${c.options.map((o,i)=>`<button class="send" style="display:block;width:100%;margin:8px 0;" onclick="checkM(${i})">${o}</button>`).join('')}<div id="fb"></div></div>`;
 }
 function checkM(i){
   const c=mystery.clues[mIdx];
-  document.getElementById('fb').innerHTML = i===c.correct ? `<p style="color:green;">${c.feedback}</p><button class="action-btn" onclick="mIdx++;renderMystery()">Next</button>` : `<p>Try again — think about the evidence.</p>`;
-  if(i===c.correct) state.stars=(state.stars||0)+5;
-  save();
+  document.getElementById('fb').innerHTML = i===c.correct ? `<p style="color:green;">${c.feedback}</p><button class="send" onclick="mIdx++;renderMystery()">Next</button>` : `<p>Try again.</p>`;
 }
-function renderProgress(el){ el.innerHTML=`<div class="card"><h2>Progress</h2><p>Stars: ${state.stars||0}</p></div>`; }
+function renderProgress(el){
+  el.innerHTML=`<div class="card"><h2>Aurelie's Progress</h2>
+  <p><strong>Stars:</strong> ${state.stars||0}</p>
+  <p><strong>Interests:</strong> ${state.profile.interests.join(', ')}</p>
+  <p><strong>Strengths noticed:</strong> ${state.profile.strengths.join('; ') || 'Still learning about you'}</p>
+  <p><strong>Things to practise:</strong> ${state.profile.needs.join('; ') || 'None yet'}</p>
+  <button class="send" onclick="state.profile={strengths:[],needs:[],interests:state.profile.interests,notes:''}; save(); show('progress')">Reset notes</button>
+  </div>`;
+}
 show('home');
 </script>
 </body>
