@@ -57,12 +57,14 @@ let rec = null;
 
 async function speak(text) {
   if (!text) return;
+  const status = document.getElementById('micStatus');
   const proxy = document.getElementById('proxyUrl')?.value.trim() || localStorage.getItem('proxyUrl');
+
   if (proxy) {
     try {
       const res = await fetch(proxy.replace(/\/$/, '') + '/speak', {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'ngrok-skip-browser-warning': 'true'
         },
@@ -70,14 +72,18 @@ async function speak(text) {
       });
       const data = await res.json();
       if (data.audio) {
+        if (window.speechSynthesis) speechSynthesis.cancel();
         const audio = new Audio(data.audio);
+        audio.volume = 1;
         await audio.play();
-        const status = document.getElementById('micStatus');
         if (status) status.textContent = 'Speaking with Nina (Lauren)';
         return;
       }
-    } catch (e) {}
+    } catch (e) {
+      if (status) status.textContent = 'Nina voice failed, using browser';
+    }
   }
+
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -85,7 +91,6 @@ async function speak(text) {
   u.rate = 0.9;
   u.pitch = 1.1;
   speechSynthesis.speak(u);
-  const status = document.getElementById('micStatus');
   if (status) status.textContent = 'Speaking with browser voice';
 }
 
