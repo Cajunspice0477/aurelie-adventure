@@ -96,6 +96,7 @@ function renderChat(el){
       <input id="chatInput" placeholder="Type or tap mic and speak..." onkeydown="if(event.key==='Enter')sendChat()">
       <button class="send" onclick="sendChat()">Send</button>
     </div>
+    <p id="micStatus" style="font-size:13px;color:#666;margin:6px 0;"></p>
     <details open>
       <summary>Proxy URL (for real Grok)</summary>
       <input id="proxyUrl" placeholder="https://your-ngrok.ngrok-free.dev" value="${localStorage.getItem('proxyUrl')||''}">
@@ -103,24 +104,40 @@ function renderChat(el){
     </details>
   </div>`;
   addMsg('bot', "Hi Aurelie! What would you like to explore today — maths, science, or a mystery?");
-  if (rec) {
-    rec.onresult = (e) => {
-      const text = e.results[0][0].transcript;
-      document.getElementById('chatInput').value = text;
-      sendChat();
-    };
-    rec.onend = () => document.getElementById('micBtn')?.classList.remove('listening');
+  setupRecognition();
+}
+
+function setupRecognition(){
+  if (!rec) {
+    document.getElementById('micStatus').textContent = 'Voice not supported. Use Safari and allow microphone.';
+    return;
   }
+  rec.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('chatInput').value = text;
+    document.getElementById('micStatus').textContent = 'Heard: ' + text;
+    sendChat();
+  };
+  rec.onerror = (e) => {
+    document.getElementById('micStatus').textContent = 'Mic error: ' + e.error + ' (check Settings → Safari → Microphone)';
+    document.getElementById('micBtn')?.classList.remove('listening');
+  };
+  rec.onend = () => {
+    document.getElementById('micBtn')?.classList.remove('listening');
+  };
 }
 
 function toggleMic(){
-  if (!rec) { alert('Voice not supported on this browser. Try Safari.'); return; }
+  if (!rec) { alert('Voice not supported. Please use Safari.'); return; }
   const btn = document.getElementById('micBtn');
+  const status = document.getElementById('micStatus');
   if (btn.classList.contains('listening')) {
     rec.stop();
+    status.textContent = 'Stopped.';
   } else {
+    status.textContent = 'Listening… speak now.';
     btn.classList.add('listening');
-    rec.start();
+    try { rec.start(); } catch(err) { status.textContent = 'Could not start mic: ' + err.message; btn.classList.remove('listening'); }
   }
 }
 
