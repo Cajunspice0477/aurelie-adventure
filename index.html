@@ -60,8 +60,11 @@ async function speak(text) {
   const status = document.getElementById('micStatus');
   const proxy = document.getElementById('proxyUrl')?.value.trim() || localStorage.getItem('proxyUrl');
 
-  if (proxy) {
+  if (!proxy) {
+    if (status) status.textContent = 'No proxy URL set';
+  } else {
     try {
+      if (status) status.textContent = 'Calling Nina voice…';
       const res = await fetch(proxy.replace(/\/$/, '') + '/speak', {
         method: 'POST',
         headers: {
@@ -70,17 +73,23 @@ async function speak(text) {
         },
         body: JSON.stringify({ text: text.slice(0, 400) })
       });
-      const data = await res.json();
-      if (data.audio) {
-        if (window.speechSynthesis) speechSynthesis.cancel();
-        const audio = new Audio(data.audio);
-        audio.volume = 1;
-        await audio.play();
-        if (status) status.textContent = 'Speaking with Nina (Lauren)';
-        return;
+      if (!res.ok) {
+        if (status) status.textContent = 'Nina error: ' + res.status;
+      } else {
+        const data = await res.json();
+        if (data.audio) {
+          if (window.speechSynthesis) speechSynthesis.cancel();
+          const audio = new Audio(data.audio);
+          audio.volume = 1;
+          await audio.play();
+          if (status) status.textContent = 'Speaking with Nina (Lauren)';
+          return;
+        } else {
+          if (status) status.textContent = 'Nina returned no audio';
+        }
       }
     } catch (e) {
-      if (status) status.textContent = 'Nina voice failed, using browser';
+      if (status) status.textContent = 'Nina failed: ' + e.message;
     }
   }
 
@@ -91,7 +100,7 @@ async function speak(text) {
   u.rate = 0.9;
   u.pitch = 1.1;
   speechSynthesis.speak(u);
-  if (status) status.textContent = 'Speaking with browser voice';
+  if (status) status.textContent = (status.textContent || '') + ' → browser voice';
 }
 
 function show(section){
